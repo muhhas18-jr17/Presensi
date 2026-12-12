@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <?!= include('Styles'); ?>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+:root{--navy:#10243e;--blue:#2864e8;--cyan:#dceaff;--bg:#f4f7fb;--text:#18283d;--muted:#718096;--line:#e7edf4;--green:#15966b;--red:#d84c5b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text)}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:700;color:#8da0b7;margin:0 0 8px}.error{color:#d84c5b;font-size:13px;min-height:16px}.hint{font-size:12px;color:var(--muted);line-height:1.6}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 10% 10%,#dbe9ff,transparent 35%),linear-gradient(135deg,#0e2039,#183d6d)}.login-card{background:#fff;width:min(430px,100%);padding:38px;border-radius:22px;box-shadow:0 25px 80px #06152c55}.brand-mark{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#2f75ff,#123d9b);display:grid;place-items:center;color:#fff;font:800 20px Manrope;box-shadow:0 8px 20px #2864e844}.login-card h1{font:800 32px Manrope;margin:8px 0}.login-card h1 span{color:var(--blue)}.login-card form{margin:28px 0 12px}.login-card label,.field label{display:block;font-size:12px;font-weight:700;margin:0 0 7px}.login-card input,.field input,.field select,.field textarea{width:100%;border:1px solid #dfe6ef;background:#fbfcfe;border-radius:10px;padding:12px 13px;margin-bottom:16px;outline:none}.login-card input:focus,.field input:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864e817}.login-card small{color:#9aa7b7}
+.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:13px;transition:.2s}.btn:hover{transform:translateY(-1px)}.primary{background:var(--blue);color:#fff;box-shadow:0 5px 14px #2864e82b}.dark{background:var(--navy);color:#fff}.ghost{background:#edf3ff;color:#2858b4}.full{width:100%;padding:14px}
+.app{min-height:100vh}.sidebar{width:240px;position:fixed;inset:0 auto 0 0;background:#10243e;color:#fff;padding:25px 16px;display:flex;flex-direction:column;z-index:10}.side-brand{display:flex;gap:11px;align-items:center;padding:0 8px 35px}.side-brand b{display:block;font:700 15px Manrope}.side-brand small{font-size:10px;color:#91a6c1}.brand-mark.small{width:39px;height:39px;border-radius:12px;font-size:15px}.sidebar nav{display:grid;gap:7px}.nav-item{display:flex;gap:13px;align-items:center;padding:13px 14px;color:#aebed1;background:transparent;border:0;border-radius:10px;text-align:left;font-size:15px}.nav-item span{font-size:13px}.nav-item.active,.nav-item:hover{background:#203c60;color:#fff}.logout{margin-top:auto;border:0;background:#203c60;color:#dce7f5;border-radius:10px;padding:13px;text-align:left}.main{margin-left:240px;padding:26px 34px 55px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.topbar h2{font:800 23px Manrope;margin:0}.profile{display:flex;align-items:center;gap:10px}.profile b,.profile small{display:block}.profile b{font-size:13px}.profile small{color:var(--muted);font-size:11px;margin-top:3px}.avatar{width:39px;height:39px;border-radius:50%;background:#dceaff;color:#2864e8;display:grid;place-items:center;font-weight:800}.page{display:block}.welcome{border-radius:18px;padding:25px 29px;background:linear-gradient(110deg,#15365f,#2864e8);color:#fff;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;overflow:hidden}.welcome h1{font:800 23px Manrope;margin:0 0 8px}.welcome p{margin:0;color:#d3e2fb;font-size:13px}.welcome .eyebrow{color:#a8c8ff}.date-chip{background:#ffffff20;border:1px solid #ffffff40;padding:11px 15px;border-radius:10px;font-size:12px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.stat .label{font-size:11px;color:var(--muted)}.stat strong{display:block;font:800 25px Manrope;margin:8px 0 2px}.stat small{font-size:10px;color:#94a2b3}.dashboard-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:16px;margin-bottom:17px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:17px;min-width:0}.panel h3{font:700 15px Manrope;margin:0 0 6px}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel-head p{margin:0}.table-wrap{width:100%;overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}th{text-align:left;color:#8997a8;font-size:10px;text-transform:uppercase;letter-spacing:.6px;background:#f8fafd}td,th{padding:13px 12px;border-bottom:1px solid #edf1f6}td{color:#46566b}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#e6f7ef;color:#13875d;font-size:10px;font-weight:700}.pill.wait{background:#fff4dd;color:#a66b00}.pill.no{background:#ffebee;color:#c23b4b}
+.section-intro{display:flex;justify-content:space-between;align-items:center;margin:4px 0 18px}.section-intro h2{font:800 21px Manrope;margin:0 0 5px}.section-intro p{margin:0}.attendance-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:17px}.punch-card{text-align:center;padding:27px}.live-clock{font:800 43px Manrope;color:var(--navy);letter-spacing:1px}.punch-actions{display:flex;justify-content:center;gap:10px;margin:20px 0}.punch-actions button{min-width:130px;padding:13px}.field{text-align:left}.photo-preview{min-height:100px;border:1px dashed #cbd7e6;background:#f8fafd;border-radius:12px;display:grid;place-items:center;color:#9aa7b7;font-size:12px;margin:8px 0 16px;overflow:hidden}.photo-preview img{max-width:100%;max-height:230px;object-fit:contain}.location-box{display:flex;align-items:center;gap:10px;background:#f5f8fc;padding:13px;border-radius:11px;text-align:left}.location-box p{margin:3px 0 0;font-size:11px}.location-box .btn{margin-left:auto}.location-dot{width:9px;height:9px;border-radius:50%;background:#1cb783;box-shadow:0 0 0 5px #1cb78320}.rules{padding-left:19px;color:#65758a;font-size:13px;line-height:2}.status-card{background:#f3f7ff;border-radius:12px;padding:15px;margin-top:20px;font-size:13px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}.span-2{grid-column:span 2}.form-grid .field input,.form-grid .field select,.form-grid .field textarea{margin-bottom:13px}.form-grid .field label{margin-top:4px}.admin-only{display:block}.map-actions{display:flex;gap:10px;margin-top:14px}.map-actions .btn{min-width:170px}#officeMap{height:390px;border-radius:12px;margin-top:10px;z-index:1}.report-letterhead{text-align:center;padding:20px 0 15px}.report-letterhead h2{font:800 22px Manrope;letter-spacing:2px;margin:0}.report-letterhead p{font-size:10px;letter-spacing:1px}.report-letterhead h3{font-size:14px;margin:20px 0 5px}.signature{margin:35px 25px 10px auto;text-align:center;width:220px;font-size:12px}.toast{position:fixed;bottom:20px;right:20px;background:#10243e;color:white;padding:13px 18px;border-radius:10px;box-shadow:0 8px 30px #10243e33;opacity:0;pointer-events:none;transition:.25s;z-index:99;font-size:13px}.toast.show{opacity:1}
+@media(max-width:900px){.sidebar{width:72px;padding:18px 10px}.side-brand{padding:0 6px 28px}.side-brand>div:last-child,.nav-item span{display:none}.nav-item{justify-content:center;font-size:18px;padding:13px 5px}.logout{text-align:center;font-size:0}.logout:after{content:"↪";font-size:18px}.main{margin-left:72px;padding:22px 20px}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.sidebar{inset:auto 0 0;width:100%;height:66px;padding:6px 7px;display:block}.side-brand,.logout{display:none}.sidebar nav{display:flex;justify-content:space-around;gap:2px}.nav-item{flex:1;display:grid;justify-items:center;gap:3px;padding:6px 2px;font-size:17px;border-radius:8px}.nav-item span{display:block;font-size:9px}.main{margin:0;padding:17px 13px 85px}.topbar{margin-bottom:17px}.topbar h2{font-size:19px}.profile b{font-size:11px}.profile small{font-size:9px}.welcome{padding:20px;display:block}.welcome h1{font-size:19px}.date-chip{display:inline-block;margin-top:14px}.stat-grid{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.dashboard-grid,.attendance-layout{grid-template-columns:1fr;gap:0}.panel{padding:16px}.section-intro{gap:10px;align-items:flex-start}.section-intro h2{font-size:18px}.section-intro .btn{font-size:11px;padding:10px}.punch-card{padding:20px 14px}.live-clock{font-size:38px}.punch-actions{gap:7px}.punch-actions button{min-width:0;flex:1}.location-box{flex-wrap:wrap}.location-box .btn{margin-left:0}.form-grid{grid-template-columns:1fr}.span-2{grid-column:auto}#officeMap{height:320px}.map-actions{flex-wrap:wrap}.map-actions .btn{flex:1;min-width:130px}.report-filter{grid-template-columns:1fr 1fr}.report-filter .field{min-width:0}.report-filter .btn{width:100%;padding:10px 7px}.login-card{padding:28px 23px}}
+@media print{body{background:#fff}.sidebar,.topbar,.section-intro,.report-filter,.toast{display:none!important}.main{margin:0;padding:0;max-width:none}.page{display:none!important}#page-reports{display:block!important}.panel{border:0;padding:0}#printArea{display:block!important}.report-letterhead{padding-top:0}table{font-size:10px}th,td{padding:8px;border:1px solid #bbb}.signature{break-inside:avoid}@page{size:A4 landscape;margin:15mm}}
+</style>
+
+</head>
+<body>
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">AM</div>
+      <p class="eyebrow">WORKFORCE MANAGEMENT</p>
+      <h1>ABSENSI<span>MAKHTAB</span></h1>
+      <p class="muted">Presensi lebih mudah, kerja lebih terpantau.</p>
+      <form id="loginForm">
+        <label>ID pengguna</label><input id="loginUser" autocomplete="username" required placeholder="Masukkan ID pengguna">
+        <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" required placeholder="Masukkan password">
+        <button class="btn primary full" type="submit">Masuk ke aplikasi</button>
+      </form>
+      <p id="loginError" class="error"></p>
+      <small>Hadir Josjis · Sistem Presensi Karyawan</small>
+    </div>
+  </div>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><div class="brand-mark small">HJ</div><div><b>Hadir Josjis</b><small>Attendance System</small></div></div>
+      <nav id="sideNav">
+        <button class="nav-item active" data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-item" data-page="attendance">◷ <span>Presensi</span></button>
+        <button class="nav-item admin-only" data-page="employees">♙ <span>Karyawan</span></button>
+        <button class="nav-item" data-page="requests">▤ <span>Cuti & Izin</span></button>
+        <button class="nav-item admin-only" data-page="office">⌖ <span>Lokasi Kantor</span></button>
+        <button class="nav-item admin-only" data-page="reports">▧ <span>Laporan</span></button>
+      </nav>
+      <button id="logoutBtn" class="logout">↪ Keluar</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">WORKSPACE</p><h2 id="pageTitle">Dashboard</h2></div>
+        <div class="profile"><div class="avatar" id="avatar">H</div><div><b id="profileName">Pengguna</b><small id="profileRole">Karyawan</small></div></div>
+      </header>
+      <section id="page-dashboard" class="page">
+        <div class="welcome"><div><p class="eyebrow light">HADIR JOSJIS OVERVIEW</p><h1>Selamat datang, <span id="welcomeName">!</span></h1><p>Pantau aktivitas presensi hari ini.</p></div><div class="date-chip" id="todayLabel"></div></div>
+        <div class="stat-grid" id="stats"></div>
+        <div class="dashboard-grid">
+          <div class="panel"><div class="panel-head"><div><h3>Ringkasan kehadiran</h3><p class="muted">Status presensi hari ini</p></div></div><canvas id="attendancePie" height="220"></canvas></div>
+          <div class="panel"><div class="panel-head"><div><h3>Tren kehadiran</h3><p class="muted">Data 7 hari terakhir</p></div></div><canvas id="attendanceLine" height="220"></canvas></div>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3>Aktivitas presensi hari ini</h3><p class="muted">Daftar clock-in karyawan</p></div><button class="btn ghost" data-goto="attendance">Lihat semua</button></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Clock-in</th><th>Clock-out</th><th>Status</th></tr></thead><tbody id="todayTable"></tbody></table></div></div>
+      </section>
+
+      <section id="page-attendance" class="page hidden">
+        <div class="section-intro"><div><h2>Presensi</h2><p class="muted">Selfie dan lokasi GPS diperlukan untuk mencatat kehadiran.</p></div></div>
+        <div class="attendance-layout">
+          <div class="panel punch-card">
+            <div class="live-clock" id="liveClock">--:--:--</div><p class="muted" id="liveDate"></p>
+            <div class="punch-actions"><button id="clockInBtn" class="btn primary">☀ Clock-in</button><button id="clockOutBtn" class="btn dark">↗ Clock-out</button></div>
+            <div class="field"><label>Foto selfie (kamera HP)</label><input type="file" id="selfie" accept="image/*" capture="user"></div>
+            <div id="photoPreview" class="photo-preview">Pratinjau foto akan muncul di sini</div>
+            <div class="location-box"><span class="location-dot"></span><div><b>Lokasi GPS</b><p id="gpsStatus" class="muted">Belum mengambil lokasi</p></div><button id="gpsBtn" class="btn ghost">Ambil GPS</button></div>
+            <div id="outsideWrap" class="field hidden"><label>Alasan berada di luar radius kantor</label><textarea id="outsideReason" rows="2" placeholder="Tuliskan alasan..."></textarea></div>
+            <p class="hint">Pastikan izin lokasi aktif. Foto dipilih melalui kamera/pemilih kamera perangkat.</p>
+            <p id="attendanceMsg" class="error"></p>
+          </div>
+          <div class="panel"><h3>Ketentuan presensi</h3><ul class="rules"><li>Clock-in dan clock-out wajib menggunakan foto selfie.</li><li>Lokasi GPS dicatat sebagai tautan Google Maps.</li><li>Presensi di luar radius kantor memerlukan alasan.</li><li>Foto bukti tersimpan di Google Drive organisasi.</li></ul><div id="myTodayStatus" class="status-card"></div></div>
+        </div>
+      </section>
+
+      <section id="page-employees" class="page hidden">
+        <div class="section-intro"><div><h2>Data karyawan</h2><p class="muted">Kelola akun dan pantau status kehadiran.</p></div><button class="btn primary" id="addEmployeeBtn">＋ Tambah karyawan</button></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>Nama</th><th>ID login</th><th>Jabatan</th><th>Role</th><th>Status hari ini</th></tr></thead><tbody id="employeeTable"></tbody></table></div></div>
+        <div id="employeeForm" class="panel hidden"><h3>Tambah pengguna</h3><div class="form-grid"><div class="field"><label>Nama lengkap</label><input id="newName"></div><div class="field"><label>ID login</label><input id="newUsername"></div><div class="field"><label>Password awal</label><input id="newPassword" type="password"></div><div class="field"><label>Jabatan</label><input id="newPosition" placeholder="Contoh: Staff Operasional"></div><div class="field"><label>Jenis akun</label><select id="newRole"><option value="employee">Karyawan</option><option value="admin">Admin</option></select></div></div><button class="btn primary" id="saveEmployeeBtn">Simpan pengguna</button><button class="btn ghost" id="cancelEmployeeBtn">Batal</button><p id="employeeMsg" class="error"></p></div>
+      </section>
+
+      <section id="page-requests" class="page hidden">
+        <div class="section-intro"><div><h2>Pengajuan cuti, izin & sakit</h2><p class="muted">Pengajuan dilengkapi bukti dan menunggu persetujuan atasan.</p></div></div>
+        <div class="panel"><h3>Buat pengajuan</h3><div class="form-grid"><div class="field"><label>Jenis pengajuan</label><select id="reqType"><option>Cuti</option><option>Izin</option><option>Sakit</option></select></div><div class="field"><label>Tanggal mulai</label><input id="reqStart" type="date"></div><div class="field"><label>Tanggal selesai</label><input id="reqEnd" type="date"></div><div class="field"><label>File bukti (opsional)</label><input id="reqProof" type="file" accept="image/*,.pdf"></div><div class="field span-2"><label>Alasan</label><textarea id="reqReason" rows="3"></textarea></div></div><button id="submitRequestBtn" class="btn primary">Kirim pengajuan</button><p id="requestMsg" class="error"></p></div>
+        <div class="panel"><h3 id="requestListTitle">Riwayat pengajuan</h3><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Jenis</th><th>Tanggal</th><th>Alasan</th><th>Bukti</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead><tbody id="requestTable"></tbody></table></div></div>
+      </section>
+
+      <section id="page-office" class="page hidden">
+        <div class="section-intro"><div><h2>Pengaturan lokasi kantor</h2><p class="muted">Pilih titik kantor pada peta dan tentukan radius presensi.</p></div></div>
+        <div class="panel"><div class="form-grid"><div class="field"><label>Nama lokasi</label><input id="officeName"></div><div class="field"><label>Radius (meter)</label><input id="officeRadius" type="number" min="10" max="10000"></div><div class="field"><label>Latitude</label><input id="officeLat"></div><div class="field"><label>Longitude</label><input id="officeLng"></div></div><div id="officeMap"></div><div class="map-actions"><button id="useCurrentMapBtn" class="btn ghost">Gunakan lokasi GPS saat ini</button><button id="saveOfficeBtn" class="btn primary">Simpan lokasi kantor</button></div><p class="hint">Klik peta untuk memindahkan titik kantor. Lingkaran menunjukkan radius yang diizinkan.</p><p id="officeMsg" class="error"></p></div>
+      </section>
+
+      <section id="page-reports" class="page hidden">
+        <div class="section-intro"><div><h2>Laporan presensi</h2><p class="muted">Filter periode dan cetak rekap dengan kop surat.</p></div></div>
+        <div class="panel"><div class="form-grid report-filter"><div class="field"><label>Dari tanggal</label><input id="reportFrom" type="date"></div><div class="field"><label>Sampai tanggal</label><input id="reportTo" type="date"></div><div class="field"><label>&nbsp;</label><button id="loadReportBtn" class="btn primary">Tampilkan rekap</button></div><div class="field"><label>&nbsp;</label><button id="printReportBtn" class="btn dark">Cetak / Simpan PDF</button></div></div><div id="printArea"><div class="report-letterhead"><h2>HADIR JOSJIS</h2><p>SISTEM INFORMASI PRESENSI KARYAWAN</p><hr><h3>REKAPITULASI KEHADIRAN KARYAWAN</h3><p id="reportPeriod"></p></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama</th><th>Clock-in</th><th>Clock-out</th><th>Status</th><th>Lokasi masuk</th></tr></thead><tbody id="reportTable"></tbody></table></div><div class="signature"><p>Mengetahui,</p><br><br><p>________________________</p><p>Atasan / HRD</p></div></div></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <?!= include('Scripts'); ?>
+</body>
+<script>
+let TOKEN = "";
+let ME = null;
+let APPDATA = null;
+let selectedPhoto = "";
+let gps = null;
+let pieChart = null, lineChart = null, officeMap = null, officeMarker = null, officeCircle = null;
+const $ = id => document.getElementById(id);
+const call = (fn,...args) => new Promise((resolve,reject) => google.script.run.withSuccessHandler(resolve).withFailureHandler(e=>reject(new Error(e.message || e)))[fn](...args));
+const fmtTime = v => v ? new Date(v).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}) : '—';
+const today = () => new Date().toISOString().slice(0,10);
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2800)}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginError').textContent='';
+  try{const r=await call('login',$('loginUser').value.trim(),$('loginPass').value);TOKEN=r.token;ME=r.user;await loadApp();}
+  catch(err){$('loginError').textContent=err.message;}
+});
+async function loadApp(){
+  APPDATA=await call('getAppData',TOKEN);
+  ME=APPDATA.user;
+  $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+  $('profileName').textContent=ME.name;$('profileRole').textContent=ME.role==='admin'?'Administrator':'Karyawan';
+  $('avatar').textContent=ME.name.charAt(0).toUpperCase();$('welcomeName').textContent=ME.name;
+  $('todayLabel').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',ME.role!=='admin'));
+  renderDashboard();renderEmployees();renderRequests();renderMyStatus();startClock();
+}
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+  $('page-'+page).classList.remove('hidden');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+  $('pageTitle').textContent=({dashboard:'Dashboard',attendance:'Presensi',employees:'Karyawan',requests:'Cuti & Izin',office:'Lokasi Kantor',reports:'Laporan'})[page];
+  if(page==='office')initOfficeMap();
+}
+document.querySelectorAll('.nav-item').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.goto)));
+$('logoutBtn').onclick=async()=>{try{await call('logout',TOKEN)}catch(e){}TOKEN='';$('appView').classList.add('hidden');$('loginView').classList.remove('hidden')};
+
+function renderDashboard(){
+  const users=APPDATA.users||[], att=APPDATA.todayAttendance||[];
+  const present=att.filter(a=>a.clockIn).length, out=att.filter(a=>a.clockOut).length;
+  const absent=Math.max(0,users.filter(u=>u.role!=='admin').length-present);
+  $('stats').innerHTML=[
+    ['Total karyawan',users.filter(u=>u.role!=='admin').length,'Akun aktif'],
+    ['Hadir hari ini',present,'Sudah clock-in'],
+    ['Sudah pulang',out,'Clock-out tercatat'],
+    ['Belum hadir',absent,'Belum ada clock-in']
+  ].map((x,i)=>`<div class="stat"><span class="label">${x[0]}</span><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
+  $('todayTable').innerHTML=att.length?att.map(a=>`<tr><td><b>${escapeHtml(a.name)}</b></td><td>${fmtTime(a.clockIn)}</td><td>${fmtTime(a.clockOut)}</td><td><span class="pill">${a.clockOut?'Selesai':'Hadir'}</span></td></tr>`).join(''):'<tr><td colspan="4">Belum ada presensi hari ini.</td></tr>';
+  if(ME.role==='admin'){
+    if(pieChart)pieChart.destroy();if(lineChart)lineChart.destroy();
+    pieChart=new Chart($('attendancePie'),{type:'doughnut',data:{labels:['Hadir','Belum hadir'],datasets:[{data:[present,absent],backgroundColor:['#2864e8','#e7edf4'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom'}},cutout:'70%'}});
+    const days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
+    const history=APPDATA.allAttendance||[];
+    const counts=days.map(d=>history.filter(a=>String(a.date)===d&&a.clockIn).length);
+    lineChart=new Chart($('attendanceLine'),{type:'line',data:{labels:days.map(d=>d.slice(5)),datasets:[{label:'Kehadiran',data:counts,borderColor:'#2864e8',backgroundColor:'#2864e822',fill:true,tension:.35}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}}}}});
+  }else{
+    $('stats').innerHTML=`<div class="stat"><span class="label">Status hari ini</span><strong>${present?'Hadir':'Belum hadir'}</strong><small>Presensi akun Anda</small></div>`;
+    document.querySelector('.dashboard-grid').classList.add('hidden');
+  }
+}
+function renderEmployees(){
+  if(ME.role!=='admin')return;
+  const todayAtt=APPDATA.todayAttendance||[];
+  $('employeeTable').innerHTML=(APPDATA.users||[]).filter(u=>u.role!=='admin').map(u=>{
+    const a=todayAtt.find(x=>x.userId===u.id);
+    return `<tr><td><b>${escapeHtml(u.name)}</b></td><td>${escapeHtml(u.username)}</td><td>${escapeHtml(u.position)}</td><td>Karyawan</td><td><span class="pill ${a?'':'no'}">${a?'Hadir':'Belum hadir'}</span></td></tr>`;
+  }).join('')||'<tr><td colspan="5">Belum ada karyawan.</td></tr>';
+}
+$('addEmployeeBtn').onclick=()=>$('employeeForm').classList.toggle('hidden');
+$('cancelEmployeeBtn').onclick=()=>$('employeeForm').classList.add('hidden');
+$('saveEmployeeBtn').onclick=async()=>{
+  try{await call('createUser',TOKEN,{name:$('newName').value,username:$('newUsername').value,password:$('newPassword').value,position:$('newPosition').value,role:$('newRole').value});toast('Pengguna berhasil ditambahkan.');$('employeeForm').classList.add('hidden');await refreshData();}
+  catch(e){$('employeeMsg').textContent=e.message;}
+};
+async function refreshData(){APPDATA=await call('getAppData',TOKEN);renderDashboard();renderEmployees();renderRequests();renderMyStatus()}
+
+$('selfie').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  if(file.size>7*1024*1024){toast('Ukuran foto maksimal 7 MB.');e.target.value='';return;}
+  const reader=new FileReader();reader.onload=()=>{selectedPhoto=reader.result;$('photoPreview').innerHTML=`<img src="${selectedPhoto}" alt="Foto selfie">`};reader.readAsDataURL(file);
+};
+$('gpsBtn').onclick=takeGPS;
+function takeGPS(){
+  $('gpsStatus').textContent='Mengambil koordinat GPS...';
+  if(!navigator.geolocation){$('gpsStatus').textContent='Perangkat tidak mendukung GPS.';return}
+  navigator.geolocation.getCurrentPosition(pos=>{
+    gps={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy};
+    $('gpsStatus').textContent=`${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)} · akurasi ±${Math.round(gps.accuracy)} m`;
+    const s=APPDATA.settings;const dist=distance(gps.lat,gps.lng,Number(s.office_lat),Number(s.office_lng));
+    $('outsideWrap').classList.toggle('hidden',dist<=Number(s.office_radius||150));
+  },err=>{$('gpsStatus').textContent='GPS gagal: '+err.message},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function distance(a,b,c,d){const R=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b),v=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*R*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))}
+async function punch(kind){
+  $('attendanceMsg').textContent='';
+  if(!selectedPhoto){$('attendanceMsg').textContent='Ambil foto selfie terlebih dahulu.';return}
+  if(!gps){$('attendanceMsg').textContent='Ambil lokasi GPS terlebih dahulu.';return}
+  const btn=kind==='in'?$('clockInBtn'):$('clockOutBtn');btn.disabled=true;btn.textContent='Mengirim...';
+  try{const r=await call('saveAttendance',TOKEN,{kind,photo:selectedPhoto,lat:gps.lat,lng:gps.lng,outsideReason:$('outsideReason').value});toast(kind==='in'?'Clock-in berhasil disimpan.':'Clock-out berhasil disimpan.');$('attendanceMsg').textContent='Tersimpan. Jarak dari kantor: '+r.distance+' meter.';selectedPhoto='';$('selfie').value='';$('photoPreview').textContent='Pratinjau foto akan muncul di sini';$('outsideReason').value='';await refreshData();}
+  catch(e){$('attendanceMsg').textContent=e.message}
+  finally{btn.disabled=false;btn.textContent=kind==='in'?'☀ Clock-in':'↗ Clock-out'}
+}
+$('clockInBtn').onclick=()=>punch('in');$('clockOutBtn').onclick=()=>punch('out');
+function renderMyStatus(){
+  const a=(APPDATA.todayAttendance||[]).find(x=>x.userId===ME.id);
+  $('myTodayStatus').innerHTML=`<b>Status presensi hari ini</b><p>Clock-in: ${a?fmtTime(a.clockIn):'Belum'}</p><p>Clock-out: ${a?fmtTime(a.clockOut):'Belum'}</p>`;
+}
+function startClock(){const tick=()=>{$('liveClock').textContent=new Date().toLocaleTimeString('id-ID');$('liveDate').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};tick();setInterval(tick,1000)}
+
+$('submitRequestBtn').onclick=async()=>{
+  $('requestMsg').textContent='';
+  try{
+    let proof='';const f=$('reqProof').files[0];
+    if(f){if(f.size>7*1024*1024)throw new Error('Ukuran bukti maksimal 7 MB.');proof=await fileAsDataUrl(f)}
+    await call('submitRequest',TOKEN,{type:$('reqType').value,startDate:$('reqStart').value,endDate:$('reqEnd').value,reason:$('reqReason').value,proof});
+    toast('Pengajuan berhasil dikirim.');$('reqReason').value='';$('reqProof').value='';await refreshData();
+  }catch(e){$('requestMsg').textContent=e.message}
+};
+function fileAsDataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+function renderRequests(){
+  const list=ME.role==='admin'?(APPDATA.requests||[]):(APPDATA.myRequests||[]);
+  $('requestListTitle').textContent=ME.role==='admin'?'Pengajuan menunggu persetujuan':'Riwayat pengajuan saya';
+  $('requestTable').innerHTML=list.map(r=>`<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.startDate)} s/d ${escapeHtml(r.endDate)}</td><td>${escapeHtml(r.reason)}</td><td>${r.proofUrl?`<a target="_blank" href="${r.proofUrl}">Lihat bukti</a>`:'—'}</td><td><span class="pill ${r.status==='Menunggu'?'wait':r.status==='Ditolak'?'no':''}">${r.status}</span></td><td>${ME.role==='admin'&&r.status==='Menunggu'?`<button class="btn ghost" onclick="decide('${r.id}','Disetujui')">Setujui</button> <button class="btn dark" onclick="decide('${r.id}','Ditolak')">Tolak</button>`:''}</td></tr>`).join('')||'<tr><td colspan="7">Belum ada pengajuan.</td></tr>';
+}
+window.decide=async(id,status)=>{try{await call('decideRequest',TOKEN,id,status);toast('Pengajuan '+status.toLowerCase()+'.');await refreshData()}catch(e){toast(e.message)}};
+
+function initOfficeMap(){
+  if(ME.role!=='admin')return;
+  const s=APPDATA.settings;
+  $('officeName').value=s.office_name||'Kantor Hadir Josjis';$('officeLat').value=s.office_lat||'-6.5950';$('officeLng').value=s.office_lng||'106.8166';$('officeRadius').value=s.office_radius||150;
+  setTimeout(()=>{
+    const lat=Number($('officeLat').value),lng=Number($('officeLng').value);
+    if(!officeMap){officeMap=L.map('officeMap').setView([lat,lng],16);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(officeMap);officeMap.on('click',e=>setOfficePoint(e.latlng.lat,e.latlng.lng));}
+    officeMap.invalidateSize();officeMap.setView([lat,lng],16);drawOfficeRadius();
+  },150);
+}
+function setOfficePoint(lat,lng){$('officeLat').value=lat.toFixed(7);$('officeLng').value=lng.toFixed(7);drawOfficeRadius()}
+function drawOfficeRadius(){
+  if(!officeMap)return;const p=[Number($('officeLat').value),Number($('officeLng').value)],r=Number($('officeRadius').value)||150;
+  if(officeMarker)officeMap.removeLayer(officeMarker);if(officeCircle)officeMap.removeLayer(officeCircle);
+  officeMarker=L.marker(p).addTo(officeMap);officeCircle=L.circle(p,{radius:r,color:'#2864e8',fillColor:'#2864e8',fillOpacity:.12}).addTo(officeMap);
+}
+$('officeLat').onchange=drawOfficeRadius;$('officeLng').onchange=drawOfficeRadius;$('officeRadius').oninput=drawOfficeRadius;
+$('useCurrentMapBtn').onclick=()=>{if(!navigator.geolocation){toast('GPS tidak tersedia.');return}navigator.geolocation.getCurrentPosition(p=>{setOfficePoint(p.coords.latitude,p.coords.longitude);officeMap.setView([p.coords.latitude,p.coords.longitude],17)},e=>toast(e.message),{enableHighAccuracy:true})};
+$('saveOfficeBtn').onclick=async()=>{try{await call('saveOfficeSettings',TOKEN,{name:$('officeName').value,lat:$('officeLat').value,lng:$('officeLng').value,radius:$('officeRadius').value});toast('Lokasi kantor disimpan.');await refreshData()}catch(e){$('officeMsg').textContent=e.message}};
+
+$('loadReportBtn').onclick=loadReport;
+async function loadReport(){
+  try{
+    const from=$('reportFrom').value||today().slice(0,8)+'01',to=$('reportTo').value||today();
+    const data=await call('getAttendanceReport',TOKEN,from,to);
+    $('reportPeriod').textContent=`Periode ${from} sampai ${to}`;
+    $('reportTable').innerHTML=data.map(a=>`<tr><td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.name)}</td><td>${fmtTime(a.clockIn)}</td><td>${fmtTime(a.clockOut)}</td><td>${escapeHtml(a.status)}</td><td>${a.inMap?`<a href="${a.inMap}" target="_blank">Google Maps</a>`:'—'}</td></tr>`).join('')||'<tr><td colspan="6">Tidak ada data.</td></tr>';
+  }catch(e){toast(e.message)}
+}
+$('printReportBtn').onclick=()=>window.print();
+$('reportFrom').value=today().slice(0,8)+'01';$('reportTo').value=today();
+</script>
+
+</html>
