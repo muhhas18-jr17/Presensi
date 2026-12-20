@@ -83,7 +83,13 @@ $('#view').innerHTML=`<div class="pagehead"><div><h1>Selamat datang, ${esc(profi
 function movementTable(rows){return `<table><thead><tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th>Qty</th><th>Referensi</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${datefmt(x.created_at)}</td><td>${esc(x.items?.name||'-')}</td><td><span class="pill ${x.direction==='OUT'?'out':''}">${x.direction==='IN'?'Masuk':x.direction==='OUT'?'Keluar':'Penyesuaian'}</span></td><td>${x.quantity}</td><td>${esc(x.reference||'-')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada transaksi.</td></tr>'}</tbody></table>`}
 function renderItems(){$('#view').innerHTML=`<div class="pagehead"><div><h1>Master Barang</h1><p>Kelola SKU, harga, barcode, dan batas minimum persediaan.</p></div>${profile.role!=='cashier'?'<button onclick="itemForm()">＋ Tambah Barang</button>':''}</div><div class="card"><div class="toolbar"><input id="itemSearch" placeholder="Cari nama / SKU / barcode..." oninput="filterItems()"><span class="spacer"></span><button class="secondary" onclick="printLabels()">Cetak label</button></div><div class="tablewrap" id="itemTable"></div></div>`;filterItems()}
 window.filterItems=()=>{let q=($('#itemSearch')?.value||'').toLowerCase(),list=items.filter(x=>[x.name,x.sku,x.barcode,x.category].join(' ').toLowerCase().includes(q));$('#itemTable').innerHTML=`<table><thead><tr><th>SKU</th><th>Nama barang</th><th>Kategori</th><th>Stok min.</th><th>Harga beli</th><th>Barcode</th><th>Aksi</th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.sku)}</b></td><td>${esc(x.name)}</td><td>${esc(x.category||'-')}</td><td>${x.min_stock}</td><td>${money(x.cost_price)}</td><td>${esc(x.barcode||'-')}</td><td><button class="secondary" onclick="itemForm('${x.id}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Barang belum tersedia.</td></tr>'}</tbody></table>`}
-window.itemForm=(id)=>{if(profile.role==='cashier')return;let x=items.find(z=>z.id===id)||{};showModal(id?'Edit Barang':'Tambah Barang',`<form id="itemForm" class="formgrid"><div><label>SKU *</label><input name="sku" required value="${esc(x.sku||'')}"></div><div><label>Nama barang *</label><input name="name" required value="${esc(x.name||'')}"></div><div><label>Kategori</label><input name="category" value="${esc(x.category||'')}"></div><div><label>Satuan</label><input name="unit" value="${esc(x.unit||'pcs')}"></div><div><label>Harga beli</label><input name="cost_price" type="number" min="0" value="${x.cost_price||0}"></div><div><label>Harga jual</label><input name="sell_price" type="number" min="0" value="${x.sell_price||0}"></div><div><label>Stok minimum</label><input name="min_stock" type="number" min="0" value="${x.min_stock||0}"></div><div><label>Barcode / QR value</label><input name="barcode" value="${esc(x.barcode||'')}"></div><div class="full"><label>Deskripsi</label><textarea name="description">${esc(x.description||'')}</textarea></div><div class="full actions"><button type="button" class="secondary" onclick="closeModal()">Batal</button><button>Simpan Barang</button></div></form>`);$('#itemForm').onsubmit=async e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));['cost_price','sell_price','min_stock'].forEach(k=>f[k]=Number(f[k]||0));f.barcode=(f.barcode||'').trim()||f.sku.trim();let res=id?await sb.from('items').update(f).eq('id',id):await sb.from('items').insert(f);if(res.error)return toast(res.error.message);closeModal();await render()}}
+window.itemForm=(id)=>{if(profile.role==='cashier')return;let x=items.find(z=>z.id===id)||{};showModal(id?'Edit Barang':'Tambah Barang',`<form id="itemForm" class="formgrid"><div><label>SKU *</label><input name="sku" required value="${esc(x.sku||'')}"></div><div><label>Nama barang *</label><input name="name" required value="${esc(x.name||'')}"></div><div><label>Kategori</label><input name="category" value="${esc(x.category||'')}"></div><div><label>Satuan</label><input name="unit" value="${esc(x.unit||'pcs')}"></div><div><label>Harga beli</label><input name="cost_price" type="number" min="0" value="${x.cost_price||0}"></div><div><label>Harga jual</label><input name="sell_price" type="number" min="0" value="${x.sell_price||0}"></div><div><label>Stok minimum</label><input name="min_stock" type="number" min="0" value="${x.min_stock||0}"></div><div>
+  <label>Barcode / QR value</label>
+  <div style="display:flex;gap:8px">
+    <input name="barcode" id="itemBarcode" value="${esc(x.barcode||'')}" placeholder="Scan atau masukkan barcode">
+    <button type="button" class="secondary" onclick="scanItemBarcode()">📷 Scan</button>
+  </div>
+</div><div class="full"><label>Deskripsi</label><textarea name="description">${esc(x.description||'')}</textarea></div><div class="full actions"><button type="button" class="secondary" onclick="closeModal()">Batal</button><button>Simpan Barang</button></div></form>`);$('#itemForm').onsubmit=async e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));['cost_price','sell_price','min_stock'].forEach(k=>f[k]=Number(f[k]||0));f.barcode=(f.barcode||'').trim()||f.sku.trim();let res=id?await sb.from('items').update(f).eq('id',id):await sb.from('items').insert(f);if(res.error)return toast(res.error.message);closeModal();await render()}}
 window.printLabels=()=>{let w=window.open('','_blank');w.document.write(`<html><head><title>Label Gudang Mas Hasan</title><style>body{font-family:Arial;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.label{border:1px dashed #777;padding:12px;text-align:center;break-inside:avoid}.sku{font-size:11px}.name{font-weight:bold;margin:8px 0}</style></head><body>${items.map(x=>`<div class="label"><b>GUDANG MAS HASAN</b><div class="name">${esc(x.name)}</div><div class="sku">${esc(x.sku)}</div><svg id="b${x.id}"></svg><div id="q${x.id}" style="display:flex;justify-content:center;margin-top:6px"></div></div>`).join('')}<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script><script>${items.map(x=>`JsBarcode('#b${x.id}','${String(x.barcode||x.sku).replace(/'/g,"")}',{format:'CODE128',width:1.4,height:42,displayValue:true});`).join('')}${items.map(x=>`new QRCode(document.getElementById('q${x.id}'),{text:'${String(x.barcode||x.sku).replace(/'/g, '')}',width:64,height:64});`).join('')}window.print();<\/script></body></html>`);w.document.close()}
 function renderTransactions(){$('#view').innerHTML=`<div class="pagehead"><div><h1>Transaksi Stok</h1><p>Penerimaan, pengeluaran, dan penyesuaian stok melalui jurnal.</p></div></div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card"><h3>Barang Masuk</h3><p class="muted">Penerimaan dari supplier / PO.</p><button onclick="transactionForm('IN')">＋ Catat penerimaan</button></div><div class="card"><h3>Barang Keluar</h3><p class="muted">Picking, packing, dan pengiriman.</p><button onclick="transactionForm('OUT')">＋ Catat pengeluaran</button></div><div class="card"><h3>Penyesuaian</h3><p class="muted">Koreksi stok berdasarkan hasil pemeriksaan.</p><button class="secondary" onclick="navigate('stocktake')">＋ Penyesuaian</button></div></div><div class="card" style="margin-top:16px"><h3>Riwayat mutasi</h3><div class="tablewrap" id="movementList">Memuat...</div></div>`;loadMovements()}
 async function loadMovements(){let {data,error}=await sb.from('stock_movements').select('*,items(name,sku)').order('created_at',{ascending:false}).limit(100);if(error)throw error;$('#movementList').innerHTML=movementTable(data||[])}
@@ -129,5 +135,93 @@ let realtimeChannel=null;
 function startRealtime(){if(realtimeChannel)sb.removeChannel(realtimeChannel);realtimeChannel=sb.channel("gmh-live").on("postgres_changes",{event:"*",schema:"public",table:"stock_balances"},()=>{if(currentPage==="dashboard"||currentPage==="reports")render()}).on("postgres_changes",{event:"INSERT",schema:"public",table:"app_notifications"},()=>{if(currentPage==="alerts")renderAlerts()}).subscribe()}
 const oldEnterApp=enterApp; enterApp=async function(){await oldEnterApp();if(profile)startRealtime()};
 init();
+ window.scanItemBarcode = async () => {
+  if (!('BarcodeDetector' in window)) {
+    alert('Browser belum mendukung pemindai barcode. Coba gunakan Chrome terbaru.');
+    return;
+  }
+
+  let input = document.querySelector('#itemBarcode');
+  if (!input) return;
+
+  let detector;
+
+  try {
+    detector = new BarcodeDetector({
+      formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'qr_code']
+    });
+  } catch (e) {
+    alert('Format barcode tidak didukung browser.');
+    return;
+  }
+
+  let stream;
+
+  const overlay = document.createElement('div');
+  overlay.style.cssText = `
+    position:fixed;inset:0;background:#000d;z-index:99999;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  `;
+
+  overlay.innerHTML = `
+    <div style="background:white;padding:18px;border-radius:14px;width:100%;max-width:400px;color:#111">
+      <h3>Scan Barcode Produk</h3>
+      <video id="itemScanVideo" autoplay playsinline
+        style="width:100%;margin-top:12px;border-radius:10px;background:#111"></video>
+      <p id="itemScanStatus">Arahkan kamera ke barcode produk.</p>
+      <button type="button" id="closeItemScan" class="secondary" style="width:100%">
+        Tutup Kamera
+      </button>
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  const video = overlay.querySelector('#itemScanVideo');
+  const status = overlay.querySelector('#itemScanStatus');
+  const closeButton = overlay.querySelector('#closeItemScan');
+
+  let active = true;
+
+  const closeScanner = () => {
+    active = false;
+    if (stream) stream.getTracks().forEach(track => track.stop());
+    overlay.remove();
+  };
+
+  closeButton.onclick = closeScanner;
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' } }
+    });
+
+    video.srcObject = stream;
+    await video.play();
+
+    const scan = async () => {
+      if (!active) return;
+
+      try {
+        const results = await detector.detect(video);
+
+        if (results.length > 0) {
+          input.value = results[0].rawValue;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          closeScanner();
+          alert('Barcode berhasil dimasukkan!');
+          return;
+        }
+      } catch (e) {}
+
+      if (active) requestAnimationFrame(scan);
+    };
+
+    scan();
+
+  } catch (e) {
+    status.textContent = 'Kamera gagal dibuka: ' + e.message;
+  }
+};
 </script>
 </body></html>
