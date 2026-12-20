@@ -82,7 +82,9 @@ async function renderDashboard(){let {data:balances,error}=await sb.from('stock_
 $('#view').innerHTML=`<div class="pagehead"><div><h1>Selamat datang, ${esc(profile.full_name||'Pengguna')} 👋</h1><p>Ringkasan aktivitas dan kondisi persediaan gudang.</p></div><button onclick="navigate('transactions')">＋ Transaksi Baru</button></div><div class="grid"><div class="card stat"><div><small>Total jenis barang</small><strong>${items.length}</strong><small>SKU terdaftar</small></div><div class="ico">▦</div></div><div class="card stat"><div><small>Total kuantitas stok</small><strong>${qty.toLocaleString('id-ID')}</strong><small>Seluruh lokasi</small></div><div class="ico">📦</div></div><div class="card stat"><div><small>Nilai persediaan</small><strong style="font-size:20px">${money(value)}</strong><small>Estimasi harga beli</small></div><div class="ico">💰</div></div><div class="card stat"><div><small>Stok perlu perhatian</small><strong style="color:${low.length?'#d88922':'#15966a'}">${low.length}</strong><small>Di bawah batas minimum</small></div><div class="ico">⚠️</div></div></div><div class="section-grid"><div class="card"><h3>Aktivitas stok terbaru</h3><div class="tablewrap">${movementTable(recent||[])}</div></div><div class="card"><h3>Barang stok minimum</h3><div class="tablewrap"><table><thead><tr><th>Barang</th><th>Stok</th><th>Minimum</th></tr></thead><tbody>${low.slice(0,8).map(x=>`<tr><td>${esc(x.items?.name)}</td><td><b>${x.quantity}</b></td><td>${x.items?.min_stock}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Semua stok aman</td></tr>'}</tbody></table></div></div></div>`}
 function movementTable(rows){return `<table><thead><tr><th>Waktu</th><th>Barang</th><th>Jenis</th><th>Qty</th><th>Referensi</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${datefmt(x.created_at)}</td><td>${esc(x.items?.name||'-')}</td><td><span class="pill ${x.direction==='OUT'?'out':''}">${x.direction==='IN'?'Masuk':x.direction==='OUT'?'Keluar':'Penyesuaian'}</span></td><td>${x.quantity}</td><td>${esc(x.reference||'-')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada transaksi.</td></tr>'}</tbody></table>`}
 function renderItems(){$('#view').innerHTML=`<div class="pagehead"><div><h1>Master Barang</h1><p>Kelola SKU, harga, barcode, dan batas minimum persediaan.</p></div>${profile.role!=='cashier'?'<button onclick="itemForm()">＋ Tambah Barang</button>':''}</div><div class="card"><div class="toolbar"><input id="itemSearch" placeholder="Cari nama / SKU / barcode..." oninput="filterItems()"><span class="spacer"></span><button class="secondary" onclick="printLabels()">Cetak label</button></div><div class="tablewrap" id="itemTable"></div></div>`;filterItems()}
-window.filterItems=()=>{let q=($('#itemSearch')?.value||'').toLowerCase(),list=items.filter(x=>[x.name,x.sku,x.barcode,x.category].join(' ').toLowerCase().includes(q));$('#itemTable').innerHTML=`<table><thead><tr><th>SKU</th><th>Nama barang</th><th>Kategori</th><th>Stok min.</th><th>Harga beli</th><th>Barcode</th><th>Aksi</th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.sku)}</b></td><td>${esc(x.name)}</td><td>${esc(x.category||'-')}</td><td>${x.min_stock}</td><td>${money(x.cost_price)}</td><td>${esc(x.barcode||'-')}</td><td><button class="secondary" onclick="itemForm('${x.id}')">Edit</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Barang belum tersedia.</td></tr>'}</tbody></table>`}
+window.filterItems=()=>{let q=($('#itemSearch')?.value||'').toLowerCase(),list=items.filter(x=>[x.name,x.sku,x.barcode,x.category].join(' ').toLowerCase().includes(q));$('#itemTable').innerHTML=`<table><thead><tr><th>SKU</th><th>Nama barang</th><th>Kategori</th><th>Stok min.</th><th>Harga beli</th><th>Barcode</th><th>Aksi</th></tr></thead><tbody>${list.map(x=>`<tr><td><b>${esc(x.sku)}</b></td><td>${esc(x.name)}</td><td>${esc(x.category||'-')}</td><td>${x.min_stock}</td><td>${money(x.cost_price)}</td><td>${esc(x.barcode||'-')}</td><td><button class="secondary" onclick="itemForm('${x.id}')">Edit</button>
+<button class="secondary" style="background:#fee2e2;color:#b91c1c"
+onclick="deleteItem('${x.id}')">Hapus</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Barang belum tersedia.</td></tr>'}</tbody></table>`}
 window.itemForm=(id)=>{if(profile.role==='cashier')return;let x=items.find(z=>z.id===id)||{};showModal(id?'Edit Barang':'Tambah Barang',`<form id="itemForm" class="formgrid"><div><label>SKU *</label><input name="sku" required value="${esc(x.sku||'')}"></div><div><label>Nama barang *</label><input name="name" required value="${esc(x.name||'')}"></div><div><label>Kategori</label><input name="category" value="${esc(x.category||'')}"></div><div><label>Satuan</label><input name="unit" value="${esc(x.unit||'pcs')}"></div><div><label>Harga beli</label><input name="cost_price" type="number" min="0" value="${x.cost_price||0}"></div><div><label>Harga jual</label><input name="sell_price" type="number" min="0" value="${x.sell_price||0}"></div><div><label>Stok minimum</label><input name="min_stock" type="number" min="0" value="${x.min_stock||0}"></div><div>
   <label>Barcode / QR value</label>
   <div style="display:flex;gap:8px">
@@ -222,6 +224,24 @@ init();
   } catch (e) {
     status.textContent = 'Kamera gagal dibuka: ' + e.message;
   }
+};
+ window.deleteItem = async (id) => {
+  const item = items.find(x => x.id === id);
+  if (!item) return;
+
+  if (!confirm(`Yakin ingin menghapus barang ${item.name}?`)) return;
+
+  const { error } = await sb
+    .from('items')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    return alert('Gagal menghapus barang: ' + error.message);
+  }
+
+  alert('Barang berhasil dihapus.');
+  await render();
 };
 </script>
 </body></html>
